@@ -15,8 +15,6 @@ cask "pace" do
     strategy :github_latest
   end
 
-  conflicts_with formula: "pace"
-
   app "pace.app"
   binary "#{appdir}/pace.app/Contents/MacOS/pace"
 
