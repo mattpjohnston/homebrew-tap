@@ -1,9 +1,9 @@
 cask "pace" do
   arch arm: "aarch64", intel: "x64"
 
-  version "1.3.1"
-  sha256 arm: "dd0bb1aaa3fdae7ce7e2056dc5d5278f61a5168c54f6a6f0c45f137f2cc60c63",
-         intel: "70d5883a56cb69518d8fd96ac42f7f7f0fb7601853513fc3637e12650c3dfc87"
+  version "1.3.2"
+  sha256 arm: "fd0a402f6cf733512af5b67ddb1979d386c1fa9ebcf1368ecbf46ac7e9c4a5ce",
+         intel: "c66ab5dd8ec322e23c4101f8f8b977fe0eab00568dcefcd21cfbd2d6737b666c"
 
   url "https://github.com/mattpjohnston/pace/releases/download/v#{version}/pace_#{version}_#{arch}.dmg"
   name "pace"
