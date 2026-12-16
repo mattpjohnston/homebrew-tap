@@ -1,18 +1,18 @@
 class Pace < Formula
   desc "Lightweight AI quota pacing monitor CLI and TUI"
   homepage "https://github.com/mattpjohnston/pace"
-  version "1.3.4"
+  version "1.3.5"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/mattpjohnston/pace/releases/download/v1.3.4/pace-v1.3.4-aarch64-apple-darwin.tar.gz"
-      sha256 "e0988cb5c79523b49931b5c71d03ccc8fd029953be5f0f6fe57912f6592b184c"
+      url "https://github.com/mattpjohnston/pace/releases/download/v1.3.5/pace-v1.3.5-aarch64-apple-darwin.tar.gz"
+      sha256 "3c727d6ecbe1e530642cb1dfbf5e6abd5684c4b3a37fc6914bbf42dedc21282b"
     end
 
     on_intel do
-      url "https://github.com/mattpjohnston/pace/releases/download/v1.3.4/pace-v1.3.4-x86_64-apple-darwin.tar.gz"
-      sha256 "cc6c0be5bba1f924059b3733c2be89e570a68a2825272b54efcfe8b81992b7f0"
+      url "https://github.com/mattpjohnston/pace/releases/download/v1.3.5/pace-v1.3.5-x86_64-apple-darwin.tar.gz"
+      sha256 "d76c70bc62986af37d2ec673638e7db92430dc51fe9a702bd1c8f277c26debc1"
     end
   end
 
@@ -20,8 +20,8 @@ class Pace < Formula
     depends_on arch: :x86_64
 
     on_intel do
-      url "https://github.com/mattpjohnston/pace/releases/download/v1.3.4/pace-v1.3.4-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "80e0db6be0ce34ad2f5518523b358929507f8d54e56631361a57719b886f0f48"
+      url "https://github.com/mattpjohnston/pace/releases/download/v1.3.5/pace-v1.3.5-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "6a258199389ca6e11867e8808517087179e647b6ee0ce9e863af6cc03e34abe2"
     end
   end
 
