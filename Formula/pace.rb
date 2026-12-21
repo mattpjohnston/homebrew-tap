@@ -1,7 +1,6 @@
 class Pace < Formula
   desc "Lightweight AI quota pacing monitor CLI and TUI"
   homepage "https://github.com/mattpjohnston/pace"
-  version "1.5.0"
   license "MIT"
 
   on_macos do
