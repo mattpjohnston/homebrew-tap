@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check Ruby syntax
+        run: |
+          for file in Formula/*.rb Casks/*.rb; do
+            ruby -c "$file"
+          done
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Register local tap
+        run: |
+          tap_dir="$(brew --repository)/Library/Taps/mattpjohnston/homebrew-tap"
+          mkdir -p "$(dirname "$tap_dir")"
+          rm -rf "$tap_dir"
+          ln -s "$PWD" "$tap_dir"
+      - name: Audit formula and cask metadata
+        run: |
+          brew audit --formula mattpjohnston/tap/pace
+          brew audit --cask mattpjohnston/tap/pace
+      - name: Verify published formula install and test
+        run: |
+          brew install --formula mattpjohnston/tap/pace
+          brew test mattpjohnston/tap/pace
+      - name: Verify published cask artifact checksum
+        run: |
+          brew fetch --cask mattpjohnston/tap/pace
