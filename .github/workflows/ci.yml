@@ -35,6 +35,7 @@ jobs:
           mkdir -p "$(dirname "$tap_dir")"
           rm -rf "$tap_dir"
           ln -s "$PWD" "$tap_dir"
+          brew trust mattpjohnston/tap
       - name: Audit formula and cask metadata
         run: |
           brew audit --formula mattpjohnston/tap/pace
