@@ -23,6 +23,12 @@ jobs:
           for file in Formula/*.rb Casks/*.rb; do
             ruby -c "$file"
           done
+      - name: Run updater tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Lint sync-tap-token
+        run: |
+          bash -n scripts/sync-tap-token
+          shellcheck scripts/sync-tap-token
 
   macos:
     runs-on: macos-latest

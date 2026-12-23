@@ -1,0 +1,251 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SECRET_NAME="HOMEBREW_TAP_TOKEN"
+ONLY_MISSING=false
+PAT_URL="https://github.com/settings/personal-access-tokens/new"
+REPOS=()
+
+usage() {
+  cat <<'EOF'
+Usage: sync-tap-token [--secret NAME] [--only-missing] [owner/repo ...]
+
+Read a secret once from hidden TTY input and set it on each GitHub repository.
+When no repositories are given, discovers unique mattpjohnston/<repo> homepages
+from Formula/*.rb and Casks/*.rb in this tap.
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --secret)
+      if [ "$#" -lt 2 ]; then
+        printf 'Error: --secret requires a value\n' >&2
+        exit 2
+      fi
+      SECRET_NAME="$2"
+      shift 2
+      ;;
+    --only-missing)
+      ONLY_MISSING=true
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --)
+      shift
+      while [ "$#" -gt 0 ]; do
+        REPOS+=("$1")
+        shift
+      done
+      ;;
+    -*)
+      printf 'Error: unknown option: %s\n' "$1" >&2
+      exit 2
+      ;;
+    *)
+      REPOS+=("$1")
+      shift
+      ;;
+  esac
+done
+
+if [[ ! "$SECRET_NAME" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+  printf 'Error: invalid secret name: %s\n' "$SECRET_NAME" >&2
+  exit 2
+fi
+
+SCRIPT_DIR="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+TAP_ROOT="$(CDPATH='' cd -- "${SCRIPT_DIR}/.." && pwd)"
+
+if [ "${#REPOS[@]}" -eq 0 ]; then
+  discovered="$(
+    python3 - "$TAP_ROOT" <<'PY'
+import re, sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+found = set()
+pattern = re.compile(
+    r'^\s*homepage\s+"https://github\.com/(mattpjohnston/[A-Za-z0-9_.-]+?)(?:\.git|/)?"',
+    re.M,
+)
+for subdir in ("Formula", "Casks"):
+    d = root / subdir
+    if not d.is_dir():
+        continue
+    for path in sorted(d.glob("*.rb")):
+        for match in pattern.findall(path.read_text(encoding="utf-8")):
+            found.add(match)
+for repo in sorted(found):
+    print(repo)
+PY
+  )"
+  while IFS= read -r discovered_repo; do
+    [ -n "$discovered_repo" ] && REPOS+=("$discovered_repo")
+  done <<<"$discovered"
+fi
+
+if [ "${#REPOS[@]}" -eq 0 ]; then
+  printf 'Error: no target repositories specified or discovered\n' >&2
+  exit 1
+fi
+
+for repo in "${REPOS[@]}"; do
+  if [[ ! "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+    printf 'Error: invalid repository slug: %s (expected owner/repo)\n' "$repo" >&2
+    exit 2
+  fi
+done
+
+if ! command -v gh >/dev/null 2>&1; then
+  printf 'Error: gh CLI is required\n' >&2
+  exit 1
+fi
+
+if ! gh auth status >/dev/null 2>&1; then
+  printf 'Error: gh is not authenticated (run gh auth login)\n' >&2
+  exit 1
+fi
+
+is_printable_ascii_token() {
+  local LC_ALL=C
+  [[ "$1" =~ ^[!-~]+$ ]]
+}
+
+TARGET_REPOS=()
+printf 'Checking %s status across repositories:\n' "$SECRET_NAME"
+for repo in "${REPOS[@]}"; do
+  if ! secret_names="$(gh secret list -R "$repo" --json name --jq '.[].name')"; then
+    printf 'Error: failed to inspect secrets for %s\n' "$repo" >&2
+    exit 1
+  fi
+  if grep -Fxq -- "$SECRET_NAME" <<<"$secret_names"; then
+    printf '  %-38s set\n' "$repo"
+    if [ "$ONLY_MISSING" = false ]; then
+      TARGET_REPOS+=("$repo")
+    fi
+  else
+    printf '  %-38s missing\n' "$repo"
+    TARGET_REPOS+=("$repo")
+  fi
+done
+printf '\n'
+
+if [ "${#TARGET_REPOS[@]}" -eq 0 ]; then
+  printf 'All listed repositories already have %s set.\n' "$SECRET_NAME"
+  exit 0
+fi
+
+printf 'Will update %s on:\n' "$SECRET_NAME"
+for repo in "${TARGET_REPOS[@]}"; do
+  printf '  %s\n' "$repo"
+done
+printf '\n'
+
+if [ ! -r /dev/tty ] || [ ! -w /dev/tty ]; then
+  printf 'Error: interactive TTY (/dev/tty) is required\n' >&2
+  exit 1
+fi
+
+if [ "$SECRET_NAME" = "HOMEBREW_TAP_TOKEN" ]; then
+  cat <<EOF
+Create or reuse one fine-grained PAT here:
+  ${PAT_URL}
+
+Minimal permissions:
+  Repository access:      Only select repositories -> mattpjohnston/homebrew-tap
+  Repository permissions: Contents: Read and write (Metadata: Read-only automatic)
+
+EOF
+  printf "Press 'o' to open the GitHub PAT page in your browser, or Enter to paste token: " >/dev/tty
+  open_choice=""
+  IFS= read -r open_choice </dev/tty || true
+  case "${open_choice:-}" in
+    o|O)
+      if command -v rex >/dev/null 2>&1; then
+        if ! rex open "$PAT_URL"; then
+          printf 'Note: rex open could not open the browser (open the URL above manually).\n' >/dev/tty
+        fi
+      else
+        printf 'Note: rex is not on PATH (open the URL above manually).\n' >/dev/tty
+      fi
+      printf '\n' >/dev/tty
+      ;;
+  esac
+fi
+
+orig_stty=""
+token=""
+restore_tty() {
+  if [ -n "$orig_stty" ]; then
+    stty "$orig_stty" </dev/tty 2>/dev/null || true
+    orig_stty=""
+  fi
+}
+cleanup() {
+  unset token
+  restore_tty
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'printf "\nCancelled; nothing changed\n" >/dev/tty; exit 148' TSTP
+
+orig_stty="$(stty -g </dev/tty)"
+stty -echo </dev/tty
+printf 'Paste single-line %s (input hidden), then press Enter: ' "$SECRET_NAME" >/dev/tty
+IFS= read -r token </dev/tty || true
+restore_tty
+trap - TSTP
+printf '\n' >/dev/tty
+
+token="${token%$'\r'}"
+bp_start=$'\033[200~'
+bp_end=$'\033[201~'
+if [[ "$token" == "$bp_start"*"$bp_end" ]]; then
+  token="${token#"$bp_start"}"
+  token="${token%"$bp_end"}"
+fi
+
+if [ -z "$token" ]; then
+  printf 'Error: empty token; nothing changed\n' >&2
+  exit 1
+fi
+
+if ! is_printable_ascii_token "$token"; then
+  printf 'Error: token contains whitespace or non-printable characters; nothing changed\n' >&2
+  exit 1
+fi
+
+if [ "$SECRET_NAME" = "HOMEBREW_TAP_TOKEN" ]; then
+  case "$token" in
+    github_pat_*|ghp_*) ;;
+    *)
+      printf 'Token does not start with github_pat_ or ghp_. Continue? [y/N]: ' >/dev/tty
+      confirm=""
+      IFS= read -r confirm </dev/tty || true
+      case "${confirm:-n}" in
+        y|Y|yes|YES) ;;
+        *)
+          printf 'Cancelled; nothing changed\n'
+          exit 1
+          ;;
+      esac
+      ;;
+  esac
+fi
+
+for repo in "${TARGET_REPOS[@]}"; do
+  printf '%s' "$token" | gh secret set "$SECRET_NAME" -R "$repo"
+  printf 'Set %s on %s\n' "$SECRET_NAME" "$repo"
+done
+unset token
+
+printf '\nVerification (secret names and timestamps only):\n'
+for repo in "${TARGET_REPOS[@]}"; do
+  printf '=== %s ===\n' "$repo"
+  gh secret list -R "$repo"
+done
