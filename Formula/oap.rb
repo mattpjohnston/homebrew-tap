@@ -1,7 +1,6 @@
 class Oap < Formula
   desc "Open Agent Platform CLI, sandboxed runner, and session viewer"
   homepage "https://github.com/mattpjohnston/open-agent-platform"
-  version "0.5.0"
   license "Apache-2.0"
 
   on_macos do
