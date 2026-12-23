@@ -36,14 +36,37 @@ jobs:
           rm -rf "$tap_dir"
           ln -s "$PWD" "$tap_dir"
           brew trust mattpjohnston/tap
-      - name: Audit formula and cask metadata
+      - name: Audit formulas and casks
         run: |
-          brew audit --formula mattpjohnston/tap/pace
-          brew audit --cask mattpjohnston/tap/pace
-      - name: Verify published formula install and test
+          set -euo pipefail
+          for file in Formula/*.rb; do
+            name="$(basename "$file" .rb)"
+            echo "Auditing formula mattpjohnston/tap/${name}"
+            brew audit --formula "mattpjohnston/tap/${name}"
+          done
+          for file in Casks/*.rb; do
+            name="$(basename "$file" .rb)"
+            echo "Auditing cask mattpjohnston/tap/${name}"
+            brew audit --cask "mattpjohnston/tap/${name}"
+          done
+      - name: Verify macOS formula installs and tests
         run: |
-          brew install --formula mattpjohnston/tap/pace
-          brew test mattpjohnston/tap/pace
-      - name: Verify published cask artifact checksum
+          set -euo pipefail
+          for file in Formula/*.rb; do
+            if grep -q 'depends_on :linux' "$file"; then
+              echo "Skipping Linux-only formula ${file} on macOS"
+              continue
+            fi
+            name="$(basename "$file" .rb)"
+            echo "Installing and testing mattpjohnston/tap/${name}"
+            brew install --formula "mattpjohnston/tap/${name}"
+            brew test "mattpjohnston/tap/${name}"
+          done
+      - name: Verify published cask artifact checksums
         run: |
-          brew fetch --cask mattpjohnston/tap/pace
+          set -euo pipefail
+          for file in Casks/*.rb; do
+            name="$(basename "$file" .rb)"
+            echo "Fetching cask mattpjohnston/tap/${name}"
+            brew fetch --cask "mattpjohnston/tap/${name}"
+          done
