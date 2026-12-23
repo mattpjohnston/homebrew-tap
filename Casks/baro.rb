@@ -13,7 +13,7 @@ cask "baro" do
   end
 
   depends_on arch: :arm64
-  depends_on macos: ">= :big_sur"
+  depends_on macos: :big_sur
 
   app "Baro.app"
   binary "#{appdir}/Baro.app/Contents/MacOS/baro"
