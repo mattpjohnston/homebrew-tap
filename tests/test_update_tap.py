@@ -528,7 +528,11 @@ class UpdateTapTests(unittest.TestCase):
             root = Path(tmp)
             _, work = init_remote_and_clone(root)
             bad = root / "bad"
-            write_staged(bad, package="baro", formula="class Baro < Formula\n  def broken(\n")
+            write_staged(
+                bad,
+                package="baro",
+                formula=make_formula("baro", "0.1.0") + "\ndef broken(\n",
+            )
             res_bad = run_updater(
                 package="baro",
                 tag="v0.1.0",
