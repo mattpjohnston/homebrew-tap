@@ -1,9 +1,9 @@
 cask "pace" do
   arch arm: "aarch64", intel: "x64"
 
-  version "1.5.0"
-  sha256 arm: "ae9bdb13140fd3a916d50a822cce87bf5c6b39b76b9f6b50a260621db58efec5",
-         intel: "6b613a277d379cc18aadd90dca8840b11dee854912b7491be15502ed3316ef11"
+  version "1.6.0"
+  sha256 arm:   "43ebe750d0c1f020d67c2435c3ddbec5b32e500db70ff66fa5589680bc179466",
+         intel: "deb1eacd346985eb6ec553aa39ab9822e5022ae7fd3b2bc74967d7e018bb003a"
 
   url "https://github.com/mattpjohnston/pace/releases/download/v#{version}/pace_#{version}_#{arch}.dmg"
   name "pace"
@@ -15,17 +15,17 @@ cask "pace" do
     strategy :github_latest
   end
 
+  depends_on :macos
+
   app "pace.app"
   binary "#{appdir}/pace.app/Contents/MacOS/pace"
 
   uninstall quit: "dev.mattpjohnston.pace"
 
+  zap trash: "~/.cache/pace"
+
   caveats <<~EOS
     macOS builds are currently unsigned. Before the first launch, clear Gatekeeper quarantine:
       xattr -cr #{appdir}/pace.app
   EOS
-
-  zap trash: [
-    "~/.cache/pace",
-  ]
 end

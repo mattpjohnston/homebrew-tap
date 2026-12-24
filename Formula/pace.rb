@@ -5,13 +5,13 @@ class Pace < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/mattpjohnston/pace/releases/download/v1.5.0/pace-v1.5.0-aarch64-apple-darwin.tar.gz"
-      sha256 "70059c9afe333c76893ed35aceeb27b23dcb8bdc5ab266b4c013c5d4af0a6e0d"
+      url "https://github.com/mattpjohnston/pace/releases/download/v1.6.0/pace-v1.6.0-aarch64-apple-darwin.tar.gz"
+      sha256 "179b1b5547df9497e1097922d77b22144814fbb58e0027b0d0a0aaea28991752"
     end
 
     on_intel do
-      url "https://github.com/mattpjohnston/pace/releases/download/v1.5.0/pace-v1.5.0-x86_64-apple-darwin.tar.gz"
-      sha256 "7dfa1db7c16ee9f9308fb2a7cf571602a592c6d0e6af2c7b20fd4ab5994c6a79"
+      url "https://github.com/mattpjohnston/pace/releases/download/v1.6.0/pace-v1.6.0-x86_64-apple-darwin.tar.gz"
+      sha256 "3abf345ec611ab14263984d69883389a0c3de082c830221c234fbec6b16a6ef5"
     end
   end
 
@@ -19,8 +19,8 @@ class Pace < Formula
     depends_on arch: :x86_64
 
     on_intel do
-      url "https://github.com/mattpjohnston/pace/releases/download/v1.5.0/pace-v1.5.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "1e4950e78519ad0fc7f40ef13d36c9ab4564edfee0569d594c42d4f73a099f04"
+      url "https://github.com/mattpjohnston/pace/releases/download/v1.6.0/pace-v1.6.0-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "b9235c46c14c61299d81e9b40d8661bca61cc4ff75fadce6a0d8a1d6621edae4"
     end
   end
 
