@@ -1,8 +1,8 @@
 class Baro < Formula
   desc "Cross-platform system and workload monitor"
   homepage "https://github.com/mattpjohnston/baro"
-  url "https://github.com/mattpjohnston/baro/releases/download/v0.1.0-alpha.8/baro-v0.1.0-alpha.8-x86_64-unknown-linux-gnu.tar.gz"
-  sha256 "68723537d7432582cfdea01c122f98996849c85408d03b3040fe1faecd34bb66"
+  url "https://github.com/mattpjohnston/baro/releases/download/v0.1.0-alpha.9/baro-v0.1.0-alpha.9-x86_64-unknown-linux-gnu.tar.gz"
+  sha256 "d896f1021ea6e7c856f48fcc67ce015de81de844fecea66686bf1661d81c9929"
   license any_of: ["MIT", "Apache-2.0"]
 
   depends_on :linux

@@ -1,6 +1,6 @@
 cask "baro" do
-  version "0.1.0-alpha.8"
-  sha256 "66fc175375e822173d445d139724fa117b63e70ce7311c45b157984e4a8227e3"
+  version "0.1.0-alpha.9"
+  sha256 "3fa897ce8235d9c960085fe3a624600bc6907f0a8d2fda94792c6c77f5a8be31"
 
   url "https://github.com/mattpjohnston/baro/releases/download/v#{version}/baro-v#{version}-aarch64-apple-darwin.dmg"
   name "Baro"
