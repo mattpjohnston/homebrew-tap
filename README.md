@@ -1,6 +1,6 @@
 # homebrew-tap
 
-Homebrew tap for `mattpjohnston` packages (`baro`, `pace`, and `oap`).
+Homebrew tap for `mattpjohnston` packages (`baro`, `pace`, `oap`, and `passdown`).
 
 ## Install
 
@@ -44,6 +44,14 @@ macOS and Linux (arm64 and x86-64):
 
 ```sh
 brew install mattpjohnston/tap/oap
+```
+
+### Passdown
+
+macOS and Linux (arm64 and x86-64):
+
+```sh
+brew install mattpjohnston/tap/passdown
 ```
 
 ## Automatic tap updates
