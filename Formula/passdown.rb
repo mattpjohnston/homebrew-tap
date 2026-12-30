@@ -5,25 +5,25 @@ class Passdown < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/mattpjohnston/passdown/releases/download/v0.1.3/passdown-v0.1.3-aarch64-apple-darwin.tar.gz"
-      sha256 "8326d340f3e2a65c2366342f5f211fcd34c8bd419759a0846f479574c28237f3"
+      url "https://github.com/mattpjohnston/passdown/releases/download/v0.2.0/passdown-v0.2.0-aarch64-apple-darwin.tar.gz"
+      sha256 "c393bbbfb9728c92a23b1090b1aface89c6aadd22ed9d3c60f5be048608815cb"
     end
 
     on_intel do
-      url "https://github.com/mattpjohnston/passdown/releases/download/v0.1.3/passdown-v0.1.3-x86_64-apple-darwin.tar.gz"
-      sha256 "2116cc9ca6e4cd2edde62dcb4192c69d5de2a906e20642ee5ce82e750dd23054"
+      url "https://github.com/mattpjohnston/passdown/releases/download/v0.2.0/passdown-v0.2.0-x86_64-apple-darwin.tar.gz"
+      sha256 "f6c4945d83414bd1b44a463d8b9cddc71beb4542868e1605c7416022f65e81fe"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/mattpjohnston/passdown/releases/download/v0.1.3/passdown-v0.1.3-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "b262f1d59005292b1497a9589cc36aa67690e8539dfa0051992f05dfa9015523"
+      url "https://github.com/mattpjohnston/passdown/releases/download/v0.2.0/passdown-v0.2.0-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "1ed8acb2d9c4a03676a2ec579bfdc32a4123e487a22e97dc482d38b5f0230a02"
     end
 
     on_intel do
-      url "https://github.com/mattpjohnston/passdown/releases/download/v0.1.3/passdown-v0.1.3-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "3e3cb387ddfd9c15f68856a4d1022b04f2cc41b68e3087ac0beae85619b35a67"
+      url "https://github.com/mattpjohnston/passdown/releases/download/v0.2.0/passdown-v0.2.0-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "f9e1f671c600eb91e808ef8954f7f0b863c3402a4fdd395f7c18c0fa783bf695"
     end
   end
 
